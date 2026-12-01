@@ -61,3 +61,11 @@ def test_cli(tmp_path):
     assert cli("move", "hexcad", "archive/old-hexcad").returncode == 0
     assert cli("old-hexcad").stdout.strip() == f"{h}/Projects/archive/old-hexcad"
     assert cli("move", "car", "nowhere").returncode == 1
+
+
+def test_ideas_in_the_panel(tmp_path):
+    h = home(tmp_path)
+    d = h / ".local/share/anna/ideas-remote"
+    d.mkdir(parents=True)
+    (d / "copy.json").write_text('{"ideas": [{"project": "hexcad"}, {"project": "hexcad"}, {"project": "hexcad"}]}')
+    assert "3 ideas" in run(h, "hex", "\x1b", "\x1b")[2]

@@ -126,3 +126,16 @@ def test_git_unpushed(home):
     L.load_git(pr); assert pr.git == "clean"
     git("commit", "-q", "--allow-empty", "-m", "2", cwd=p)
     L.load_git(pr); assert pr.git == "1 to push"
+
+
+def test_ideas_are_counted(home, monkeypatch):
+    f = home / "copy.json"
+    monkeypatch.setattr(L, "IDEAS", f)
+    p = L.Project(home / "Projects/apps/hexcad", {"name": "HexCAD"})
+    for broken in (None, "{", "[]", '{"ideas": 3}'):
+        if broken: f.write_text(broken)
+        L.load_ideas([p])
+        assert p.ideas == 0
+    f.write_text(json.dumps({"ideas": [{"project": "HexCAD"}, {"project": "hexcad"}, {"project": ""}, {"project": "Other"}]}))
+    L.load_ideas([p])
+    assert p.ideas == 2

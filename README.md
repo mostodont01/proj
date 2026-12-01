@@ -8,6 +8,7 @@ sorts it into a group. `proj NAME` goes to a folder, `proj move NAME GROUP[/NAME
 with its Claude chats and every path that names it (old path stays as a link). `proj help` lists the rest.
 
 Projects live in `~/Projects/<group>/<folder>`; names and statuses are in `~/.config/proj/projects.json`.
+With Anna's `anna ideas connect` set up, the panel also shows how many ideas a project has.
 Python standard library only. Chats come from [claude-chats](https://github.com/mostodont01/claude-chats).
 
 ## Install

@@ -8,6 +8,7 @@ CONFIG = HOME / ".config/proj/projects.json"
 CLAUDE = HOME / ".claude/projects"
 BACKUP = HOME / ".local/state/laptop-backup/state.json"
 BACKUP_CFG = HOME / ".config/laptop-backup"
+IDEAS = HOME / ".local/share/anna/ideas-remote/copy.json"      # kept by `anna ideas sync`
 CATEGORIES = ["robots", "hardware", "apps", "tools", "games", "school", "friends", "archive"]
 STATUSES = ["active", "paused", "idea", "done"]
 
@@ -43,6 +44,7 @@ class Project:
         self.git, self.git_level, self.remote = "…", 0, ""      # level: 0 fine, 1 note, 2 warning
         self.chats = []                                         # (time, title, id, folder), newest first
         self.backup, self.backup_level = "–", 0
+        self.ideas = 0
 
     @property
     def last(self):
@@ -131,6 +133,16 @@ def load_backup(projects):
         t = max(full, light)
         p.backup = ago(t) + (" (small)" if small else "") if t else "never"
         p.backup_level = 2 if not t or time.time() - t > 7 * 86400 else 1 if small else 0
+
+
+def load_ideas(projects):
+    """How many ideas from Anna's notebook name each project."""
+    try:
+        names = [i.get("project", "").lower() for i in json.loads(IDEAS.read_text())["ideas"]]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return
+    for p in projects:
+        p.ideas = names.count(p.name.lower())
 
 
 def ago(t):

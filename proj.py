@@ -205,7 +205,8 @@ class App:
 
     def info(self, p):
         return [("Folder", p.short), ("Git", p.git), ("GitHub", p.remote.removesuffix(".git").split("github.com/")[-1] or "–"),
-                ("Backup", p.backup), ("Chats", str(len(p.chats)))]
+                ("Backup", p.backup), ("Chats", str(len(p.chats)))] \
+            + ([("Ideas", f"{p.ideas} idea{'s' if p.ideas != 1 else ''}")] if p.ideas else [])
 
     def key_list(self, k):
         rows = self.rows()
@@ -308,7 +309,10 @@ def interactive():
     os.dup2(tty, 0); os.dup2(tty, 1)
     os.environ.setdefault("ESCDELAY", "25")
     ps = L.load_projects()
-    L.load_chats(ps); L.load_backup(ps)
+    L.load_chats(ps); L.load_backup(ps); L.load_ideas(ps)
+    if anna := shutil.which("anna"):             # refresh the copy for the next time; does nothing offline
+        subprocess.Popen([anna, "ideas", "sync", "--max-age", "600"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
     for n in range(4):
         threading.Thread(target=lambda n=n: [L.load_git(p) for p in ps[n::4]], daemon=True).start()
     app = App(ps)
